@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "logiai"
+version = "0.1.0"
+description = "Prédiction des retards de livraison"
+requires-python = ">=3.10"
+dependencies = ["pandas>=2.0", "numpy", "scikit-learn>=1.4", "joblib"]
+
+[project.optional-dependencies]
+api = ["fastapi", "uvicorn", "pydantic>=2"]
+dev = ["pytest", "ruff", "httpx", "build"]
+
+[project.scripts]
+logiai-predict = "logiai.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["logiai*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogiAI — Risque de retard</title>
+<style>
+body { font: 16px system-ui, sans-serif; max-width: 38rem; margin: 3rem auto; padding: 0 1rem; color: #172638; }
+label { display: flex; justify-content: space-between; gap: 1rem; margin: .7rem 0; }
+input, select, button { font: inherit; padding: .35rem; }
+button { margin-top: 1rem; cursor: pointer; }
+</style>
+<h1>Risque de retard</h1>
+<form id="form">
+<label>Distance (km) <input name="distance_km" type="number" min="1" max="1000" value="120" required></label>
+<label>Poids (kg) <input name="poids_kg" type="number" min="0.1" max="40000" step="any" value="450" required></label>
+<label>Heure de départ <input name="heure_depart" type="number" min="0" max="23" value="17" required></label>
+<label>Pluie (mm) <input name="pluie_mm" type="number" min="0" max="100" step="any" value="8" required></label>
+<label>Trafic <input name="trafic_index" type="number" min="0" max="10" step="any" value="7.5" required></label>
+<label>Nombre d'arrêts <input name="nb_arrets" type="number" min="0" max="30" value="4" required></label>
+<label>Véhicule <select name="type_vehicule"><option>moto</option><option>fourgon</option><option selected>camion</option></select></label>
+<button>Évaluer</button>
+</form>
+<p id="result" role="status"></p>
+<script>
+document.getElementById('form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const output = document.getElementById('result');
+  const body = Object.fromEntries(new FormData(event.target));
+  for (const key of Object.keys(body)) if (key !== 'type_vehicule') body[key] = Number(body[key]);
+  try {
+    const response = await fetch('/v1/predict', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    if (!response.ok) throw new Error(`Erreur ${response.status}`);
+    const data = await response.json();
+    output.textContent = `Probabilité de retard : ${Math.round(data.probabilite_retard * 100)} % ${data.alerte ? '(ALERTE)' : '(NORMAL)'}`;
+  } catch (error) { output.textContent = error.message; }
+});
+</script>
+</html>
